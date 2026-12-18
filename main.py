@@ -5,7 +5,6 @@ from dateutil import parser as dateutil_parser
 import dateparser
 import pytz
 from tzlocal import get_localzone
-from zoneinfo import ZoneInfo
 from typing import Optional, List, Dict
 
 from google.auth.transport.requests import Request
@@ -16,7 +15,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from google.genai import types
 from google.adk.agents import Agent
 
-MODEL = "gemini-2.5-flash" #free model #"gemini-2.0-flash-001" (non free)
+MODEL = "gemini-2.0-flash-001"
 SCOPES = ["https://www.googleapis.com/auth/calendar"]
 
 def get_calendar_service(): #for connection with google calendar
@@ -25,7 +24,7 @@ def get_calendar_service(): #for connection with google calendar
         try:
            creds = Credentials.from_authorized_user_file("token.json", SCOPES)
         except (UnicodeDecodeError, ValueError):
-            print("Warning: 'token.json' has an encoding issue or is invalid. Attempting to re-authorize.")
+            print("Warning: 'token.json has an encoding issue or is invalid'")
             os.remove("token.json")
 
     if not creds or not creds.valid:
@@ -41,13 +40,13 @@ def get_calendar_service(): #for connection with google calendar
     return build("calendar", "v3", credentials = creds) #creates and returns calendar API service
         
 
-#detect user's timezone if not detected return 'Europe/London', if detection fails.  
+#detect user's timezone if not detected return GMT (Greenwich Mean Time)  
 def get_user_timezone() -> str:
     try:
         return get_localzone()
     except Exception as e:
-        print(f"Warning: Could not detect local time zone ({str(e)}). Falling back to 'Europe/London'.")
-        return "Europe/London"
+        print("Warning: ould not detect local time zone ({str(e)}). Falling back to GMT.")
+        return "GMT"
     
 
 def search_events(
