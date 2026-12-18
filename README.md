@@ -1,98 +1,153 @@
 # 📅 Google Calendar AI Agent (ADK)
 
-A simple **AI scheduling assistant** built with **Google Agent Development Kit (ADK)** that allows users to **manage their Google Calendar using natural language**.
-
-The agent can create, update, delete, search events, and suggest meeting times while handling **recurring meetings, attendees, and time zones automatically**.
-
-This project demonstrates how **AI agents can perform real-world actions** by connecting an LLM to the **Google Calendar API through structured tools**.
+A local AI scheduling assistant built with **Google Agent Development Kit (ADK)** and the **Google Calendar API** that lets you manage your Google Calendar using natural language. It runs locally on your machine (`127.0.0.1`) with a **Gradio** chatbot interface (plus an optional CLI) so your OAuth tokens, calendar data, and attendee emails stay off public servers.
 
 ---
 
 ## ✨ Features
 
-- 📅 **Create events** using natural language  
-- 🔄 **Update existing events**  
-- ❌ **Delete calendar events**  
-- 🔍 **Search and list upcoming events**  
-- 🤖 **Suggest available meeting times**  
-- 🔁 **Recurring meetings support (RRULE)**  
-- 👥 **Add and manage attendees**  
-- 🌍 **Automatic timezone handling**
+- 📅 **Create events** from natural-language dates, times, and durations
+- 🔄 **Update existing events** (only changed fields via `patch`, with optional attendee notifications)
+- ❌ **Delete calendar events** with confirmation guidance
+- 🔍 **Search and list upcoming events** with local timezone formatting and event IDs
+- 🤖 **Suggest available meeting times** using Google Calendar `freebusy` queries
+- 🔁 **Recurring meetings support** converted to `RRULE` strings
+- 👥 **Add and manage attendees**
+- 🌍 **Automatic local timezone detection** (`tzlocal` + `zoneinfo`)
+- 💬 **Local browser chatbot UI** (`chat_ui.py`) and terminal runner (`cli.py`)
 
 ---
 
 ## 🛠 Tech Stack
 
-- **Python**
-- **Google Agent Development Kit (ADK)**
-- **Google Calendar API**
-- **OAuth 2.0**
-- **dateparser**
-- **python-dateutil**
-- **pytz**
+- **Python** (3.12+ recommended)
+- **Google Agent Development Kit (ADK)** (`google-adk`)
+- **Google GenAI SDK** (`google-genai`)
+- **Google Calendar API** (`google-api-python-client`, `google-auth`, `google-auth-oauthlib`)
+- **Gradio** (local `127.0.0.1` chat interface)
+- **Date & Recurrence Parsing** (`dateparser`, `python-dateutil`, `tzlocal`)
+- **Environment Management** (`python-dotenv`)
 
 ---
 
 ## 🚀 Example Commands
 
-```
-Schedule a meeting tomorrow at 3pm for 1 hour
-Create a weekly standup every Monday at 10am
-Move my meeting with Alex to Friday at 4pm
+```text
+List my upcoming events for this week
+Find free time for a 30-minute meeting tomorrow afternoon
+Schedule a meeting tomorrow at 2 PM for 1 hour called Project Sync
+Create a weekly standup every Monday at 9:30 AM for 4 weeks
+Move my meeting with Alex to Friday at 4 PM
 Delete my meeting tomorrow
-Find free time for a 30-minute meeting this afternoon
 ```
 
 ---
 
-## ⚙️ Setup
+## 📸 Screenshots
 
-### 1. Clone the repository
+Place your screenshots in an `assets/` folder in the repo root using these filenames (or update the paths below to match yours).
+
+### Home & Quick Prompts
+![Chatbot Home](Screenshorts/Prompt_to_schedule_event.png)
+
+### Listing Events & Checking Availability
+![Events and Availability](Screenshorts/No_Events.png)
+
+### Scheduling & Confirmation Flow
+![Before Event](Screenshorts/Calendar_before_event.png)
+![After Event](Screenshorts/Calendar_after_event.png)
+
+> **Privacy tip:** Blur or avoid personal emails, meeting links, and credential files in screenshots.
+
+---
+
+## ⚙️ Setup & Local Usage
+
+### 1. Clone and enter the repository
 
 ```bash
-git clone <repo-url>
-cd google-calendar-agent
+git clone [https://github.com/JhanviMistry/Google_Calender_Event_Agent.git](https://github.com/JhanviMistry/Google_Calender_Event_Agent.git)
+cd Google_Calender_Event_Agent
 ```
 
-### 2. Install dependencies
+### 2. Create a virtual environment and install dependencies
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 3. Add Google API credentials
+### 3. Configure Gemini API Key (`.env`)
 
-Download your **OAuth credentials** from Google Cloud Console and place the file:
+Create a `.env` file in the project root:
 
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
 ```
-credentials.json
-```
 
-in the project root.
+### 4. Configure Google Calendar OAuth (`credentials.json`)
 
-### 4. Run the agent
+1. In **Google Cloud Console**, enable the **Google Calendar API**.
+2. Under **Google Auth Platform**, configure branding/support email, add the `https://www.googleapis.com/auth/calendar` scope, and (for External apps in Testing mode) add your Google account under **Test users**.
+3. Create a **Desktop app** OAuth client ID, download the JSON, rename it to `credentials.json`, and place it in the project root.
+
+### 5. Verify your local environment
 
 ```bash
-python main.py
+python check_env.py
 ```
 
-On first run, you will be prompted to authorize access to your Google Calendar.
+### 6. Run the chatbot (local-only)
+
+```bash
+python chat_ui.py
+```
+
+Open `http://127.0.0.1:7860` (`share=False`). On your first calendar query, complete the browser OAuth consent flow to generate `token.json` locally.
+
+To run the terminal interface instead:
+
+```bash
+python cli.py
+```
 
 ---
 
 ## 📂 Project Structure
 
-```
-google-calendar-agent/
-│
-├── agent.py
-├── calendar_tools.py
+```text
+Google_Calender_Event_Agent/
+├── .gitignore
+├── .env                  # Local Gemini API key (not committed)
+├── credentials.json        # Desktop OAuth client secret (not committed)
+├── token.json              # Generated OAuth token (not committed)
+├── assets/                 # Chatbot screenshots for README
+├── requirements.txt
+├── check_env.py
 ├── datetime_parser.py
 ├── recurrence_parser.py
-├── main.py
-├── requirements.txt
+├── calendar_tools.py
+├── agent.py
+├── cli.py
+├── chat_ui.py
 └── README.md
 ```
+
+---
+
+## 🔐 Security Notes
+
+- Keep `.env`, `credentials.json`, and `token.json` in `.gitignore` and never commit them to GitHub.
+- If your Google Auth Platform consent screen is in **Testing** mode, OAuth tokens can expire periodically and require re-authentication.
+- Double-check attendee lists before sending updates (`send_updates="all"`).
+
+---
+
+## 🙏 Credits & Notes
+
+- Inspired by the Google Cloud Medium tutorial *Build Your Own AI Google Calendar Assistant with Agent Development Kit*.
+- Hardened for local ADK execution with modular parsers/tools, async `Runner.run_async` handling, `127.0.0.1` Gradio chat UI compatibility guards, and Google Calendar API bug fixes.
 
 ---
 
